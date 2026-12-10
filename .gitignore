@@ -1,17 +1,1 @@
-# Raw GEO data — download from GSE158055
-dataset/
-GSE155055.csv
-copy.csv
 
-# Large derived data
-*.rds
-*.mtx.gz
-
-# Logs and R artifacts
-nohup.out*
-*.log
-.Rhistory
-.RData
-.Rproj.user
-*.Rproj
-results/*.rds
