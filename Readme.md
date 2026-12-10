@@ -1,52 +1,72 @@
-# Benchmarking scRNA-seq DE Methods Under Sample-Size Imbalance
+## Benchmarking scRNA-seq Differential Expression Methods Under Cell-Number Imbalance and Donor Variation
 
-Benchmarking four differential-expression (DE) methods on monocytes from the COVID-19 PBMC dataset GSE158055, using a controlled gradient of biological sample-size imbalance (1:1:1 → 1:1:10) in a three-group design (control / mild-moderate / severe-critical).
+## Pipeline
 
-## Project status
+1.  Simulate control vs severe data with Splatter (with/without donor effect; ratios 1:1, 1:5, 1:10).
+2.  Run four DE methods: Wilcoxon, MAST, MAST-RE, NEBULA.
+3.  Compute FDR, TPR, Type I error, AUROC, AUPRC, runtime and draw figures.
 
-- [x] Data downloaded (GSE158055 counts, barcodes, features, annotation, metadata)
-- [x] Dataset characterization (batches, groups, samples per patient)
-- [x] Package installation
-- [x] Real-data loading with streaming mtx reader (in progress)
-- [ ] Preprocessing (normalization + cell-count downsampling)
-- [ ] Method wrappers (Wilcoxon, MAST ± donor RE, NEBULA)
-- [ ] Splatter simulation
-- [ ] Benchmark driver
-- [ ] Metrics (FDR, TPR, Jaccard, runtime)
+## Design
 
-## Methods compared
+| Scenario        | Donor effect (loc, scale)     |
+|-----------------|-------------------------------|
+| No donor effect | (0, 0)                        |
+| Donor effect    | (0.1, 0.1) — Splatter default |
 
-| Method                     | Package                | Models donor dependence |
-|----------------------------|------------------------|-------------------------|
-| Wilcoxon rank-sum          | base R (`wilcox.test`) | No                      |
-| MAST (no random effect)    | `MAST`                 | No                      |
-| MAST (donor random effect) | `MAST` + `glmer`       | Yes                     |
-| NEBULA                     | `nebula`               | Yes                     |
+| Ratio (control : severe) | Control cells | Severe cells |
+|--------------------------|---------------|--------------|
+| 1:1                      | 100           | 100          |
+| 1:5                      | 100           | 500          |
+| 1:10                     | 100           | 1000         |
 
-## Data
+10 donors per group, 10,000 genes, 10% DE per group, 3 replicates. Tested genes = detected in ≥10% of cells in either group.
 
-- **Source**: GSE158055 (Ren et al., 2021)
-- **Cell type**: monocytes (`majorType == "Mono"`)
-- **Core batches**: Batch02, Batch03, Batch09, Batch15 (the only batches with all three disease groups)
-- **Samples**: one per donor (`sampleID`)
-- **Group label**: from `samples_per_patient.csv` (`control`, `mild/moderate`, `severe/critical`)
+## Methods
 
-Raw input files are **not tracked** in this repo (the mtx is 7.6 GB). Download them from GEO into `dataset/`:
+| Method   | Model                                      | Donor effect |
+|----------|--------------------------------------------|--------------|
+| Wilcoxon | Rank-sum on log1p(CP10k)                   | No           |
+| MAST     | Hurdle on log2(CPM+1), cngeneson covariate | No           |
+| MAST-RE  | MAST + donor random effect (glmer)         | Yes          |
+| NEBULA   | Negative-binomial mixed model              | Yes          |
 
-## Setup
+Calls at BH-adjusted p \< 0.05.
 
-### R dependencies
+## Requirements
 
-`Rscript scripts/install_packages.R`
+- **R 4.6.1** (or compatible)
+- Packages: `splatter`, `SingleCellExperiment`, `Matrix`, `data.table`, `MAST`, `nebula`, `pROC`, `PRROC`, `ggplot2`, `matrixStats`
 
-CRAN: ggplot2, dplyr, tidyr, readr, purrr, stringr, Matrix, data.table, BiocManager, readxl, remotes
+## Install
 
-Bioconductor (devel): MAST, Splatter, SingleCellExperiment, scater
+```{bash}
+bash Rscript scripts/install_packages.R
+```
 
-GitHub: nebula (via remotes::install_github("lhe17/nebula"))
+## Run
 
-### Running the pipeline
+Then run the pipeline:
 
-# 1. Load monocyte subset from GSE158055
+```{bash}
+Rscript scripts/simulation.R # simulate
+Rscript scripts/driver.R # run DE methods (resumable)
+Rscript scripts/figures.R # metrics + figures
+```
 
-nohup Rscript scripts/load_real_data.R \> nohup.out 2\>&1 &
+Or use the wrapper:
+
+```{bash}
+bash scripts/run_all.sh             
+bash scripts/run_all.sh --resim     # redo simulation
+bash scripts/run_all.sh --fresh     # wipe and restart
+```
+
+## Outputs
+
+All under `results/sim/`:
+
+- `all_runs.csv` — stacked DE results
+
+- `metrics_runs.csv`, `metrics_summary.csv` — metrics per run and mean ± SD
+
+- `figures/` — `fdr.png`, `tpr.png`, `type1_error.png`, `auroc.png`, `auprc.png`, `fdr_topN.png`, `tpr_topN.png`, `tradeoff.png`, `runtime.png`
