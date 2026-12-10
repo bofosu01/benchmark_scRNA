@@ -70,4 +70,4 @@ All under `results/sim/`:
 
 - `metrics_runs.csv`, `metrics_summary.csv` — metrics per run and mean ± SD
 
-- `figures/` — `fdr.png`, `tpr.png`, `type1_error.png`, `auroc.png`, `auprc.png`, `fdr_topN.png`, `tpr_topN.png`, `tradeoff.png`, `runtime.png`
+- `figures/` — `fdr.png`, `tpr.png`, `type1_error.png`, `auroc.png`, `auprc.png`, `runtime.png`
