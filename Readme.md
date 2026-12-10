@@ -34,8 +34,9 @@ Calls at BH-adjusted p \< 0.05.
 
 ## Requirements
 
-- **R 4.6.1** (or compatible)
-- Packages: `splatter`, `SingleCellExperiment`, `Matrix`, `data.table`, `MAST`, `nebula`, `pROC`, `PRROC`, `ggplot2`, `matrixStats`
+## **R 4.6.1** (or compatible)
+
+- Packages: [splatter](https://bioconductor.org/packages/3.24/bioc/vignettes/splatter/inst/doc/splatter.html), [SingleCellExperiment](https://bioconductor.org/packages/release/bioc/html/SingleCellExperiment.html), [Matrix](https://www.rdocumentation.org/packages/Matrix/versions/1.7-6), [data.table](https://www.rdocumentation.org/packages/data.table/versions/1.18.6.1), [MAST](https://bioconductor.org/packages/release/bioc/html/MAST.html), [nebula](https://github.com/lhe17/nebula), [pROC](https://github.com/cran/pROC), [PRROC](https://www.rdocumentation.org/packages/PRROC/versions/1.3.1), [ggplot2](https://ggplot2.tidyverse.org/), [matrixStats](https://www.rdocumentation.org/packages/matrixStats/versions/1.5.0)
 
 ## Install
 
